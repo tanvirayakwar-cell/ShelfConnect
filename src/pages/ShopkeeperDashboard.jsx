@@ -1,0 +1,149 @@
+import AppHeader from '../components/AppHeader.jsx'
+import { useAuth } from '../components/AuthProvider.jsx'
+
+/**
+ * Where a shopkeeper lands after signing in.
+ *
+ * Everything shown here comes from the real profile row. The tool cards are
+ * clearly marked as not built yet - no counts, no charts, no invented data.
+ */
+export default function ShopkeeperDashboard() {
+  const { profile, user } = useAuth()
+
+  const displayName = profile?.full_name || user?.email || 'Shopkeeper'
+  const joined = profile?.created_at
+    ? new Date(profile.created_at).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : null
+
+  const upcoming = [
+    {
+      title: 'Shop profile',
+      body: 'Name, address and contact details for your shop.',
+      accent: 'border-t-blue-500',
+    },
+    {
+      title: 'Inventory',
+      body: 'Keep stock levels current so customers can see what is on the shelf.',
+      accent: 'border-t-violet-500',
+    },
+    {
+      title: 'AI price suggestions',
+      body: 'Suggested price bands based on local demand and comparable items.',
+      accent: 'border-t-orange-500',
+    },
+    {
+      title: 'Customer requests',
+      body: 'One queue for reservations and product requests from customers.',
+      accent: 'border-t-blue-500',
+    },
+  ]
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900 antialiased">
+      <AppHeader subtitle="Shopkeeper" />
+
+      <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-blue-600 via-violet-600 to-orange-500 px-6 py-10 text-white shadow-xl shadow-violet-600/25 sm:px-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/15 blur-2xl" />
+          <div className="relative">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/80">
+              Shopkeeper dashboard
+            </p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {displayName}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90">
+              Your account is ready. The shop tools below are the next part of
+              ShelfConnect to be built.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          {/* Real profile data */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-base font-semibold text-slate-900">Your profile</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Saved in the <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">profiles</code>{' '}
+              table.
+            </p>
+
+            <dl className="mt-5 space-y-4">
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Full name
+                </dt>
+                <dd className="mt-0.5 text-sm font-medium text-slate-900">
+                  {profile?.full_name || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Email
+                </dt>
+                <dd className="mt-0.5 break-all text-sm font-medium text-slate-900">
+                  {profile?.email || user?.email || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Phone
+                </dt>
+                <dd className="mt-0.5 text-sm font-medium text-slate-900">
+                  {profile?.phone || 'Not provided'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Account type
+                </dt>
+                <dd className="mt-0.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold capitalize text-violet-700 ring-1 ring-violet-100">
+                    {profile?.role || 'shopkeeper'}
+                  </span>
+                </dd>
+              </div>
+              {joined && (
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Member since
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-medium text-slate-900">{joined}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+
+          {/* Honest roadmap */}
+          <section>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-slate-900">Shop tools</h2>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Not built yet
+              </span>
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {upcoming.map((item) => (
+                <article
+                  key={item.title}
+                  className={`rounded-2xl border border-slate-200 border-t-4 bg-white p-5 shadow-sm ${item.accent}`}
+                >
+                  <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.body}</p>
+                  <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    Coming next
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  )
+}
