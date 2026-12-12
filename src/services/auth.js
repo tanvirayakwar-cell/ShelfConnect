@@ -26,6 +26,9 @@ const FRIENDLY_MESSAGES = [
   [/unable to validate email/i, 'That email address does not look valid.'],
   [/rate limit|too many requests/i, 'Too many attempts. Wait a moment and try again.'],
   [/failed to fetch|networkerror/i, 'Could not reach Supabase. Check your internet connection.'],
+  [/auth session missing|session.*not.*found/i, 'Your reset link has expired. Request a new one below.'],
+  [/expired|otp.*invalid|invalid.*(token|link)/i, 'That link has expired or was already used. Request a new one below.'],
+  [/different from the old|same password|should be different/i, 'Choose a password you have not used before.'],
 ]
 
 /** Turn any thrown value into a single readable sentence. */
@@ -132,6 +135,50 @@ export async function signIn({ email, password }) {
 export async function signOut() {
   if (!supabase) return
   await supabase.auth.signOut()
+}
+
+/**
+ * Where Supabase sends someone after they click the recovery link.
+ *
+ * This is a public web address, not a credential - no key or secret appears
+ * here. In production the link must land on the deployed site; during local
+ * development the dev-server origin is used instead so the flow can be tested
+ * end to end.
+ */
+export const PRODUCTION_APP_URL = 'https://shelf-connect.vercel.app'
+
+export function passwordResetRedirectUrl() {
+  const origin =
+    import.meta.env.DEV && typeof window !== 'undefined'
+      ? window.location.origin
+      : PRODUCTION_APP_URL
+  return `${origin}/reset-password`
+}
+
+/**
+ * Ask Supabase to email a password recovery link.
+ *
+ * This deliberately reports success even when the address has no account:
+ * Supabase does not reveal whether an email is registered, and neither should
+ * this screen, otherwise it would become a way to enumerate users.
+ */
+export async function sendPasswordResetEmail(email) {
+  const db = client()
+  const { error } = await db.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: passwordResetRedirectUrl(),
+  })
+  if (error) throw error
+}
+
+/**
+ * Save a new password for the user in the current session. After a recovery
+ * link this session is short-lived; afterwards it is a normal signed-in session.
+ */
+export async function updatePassword(password) {
+  const db = client()
+  const { data, error } = await db.auth.updateUser({ password })
+  if (error) throw error
+  return data.user
 }
 
 /** Which destination a profile belongs in. */

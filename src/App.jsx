@@ -5,6 +5,8 @@ import { Spinner } from './components/FormBits.jsx'
 import { ROLES, destinationFor } from './services/auth.js'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
+import ForgotPassword from './pages/ForgotPassword.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
 import CustomerMarketplace from './pages/CustomerMarketplace.jsx'
 import ShopkeeperDashboard from './pages/ShopkeeperDashboard.jsx'
 
@@ -611,13 +613,40 @@ function FullScreenLoader() {
 }
 
 function ShelfConnect() {
-  const { session, role, loading } = useAuth()
+  const { session, role, loading, recovering, clearRecovery } = useAuth()
   const [view, setView] = useState('landing')
   const [registerRole, setRegisterRole] = useState(ROLES.CUSTOMER)
+  // A recovery email points at /reset-password. Reading the path once at
+  // start-up is enough because no router is installed.
+  const [onResetPath, setOnResetPath] = useState(
+    () => typeof window !== 'undefined' && window.location.pathname === '/reset-password',
+  )
+  const [resetComplete, setResetComplete] = useState(false)
 
   // Wait for both the session and its profile, otherwise a shopkeeper would
   // briefly land on the customer marketplace.
   if (loading) return <FullScreenLoader />
+
+  // A recovery link signs the user in just long enough to pick a new password.
+  // This must come before the role-based redirect below, otherwise they would
+  // be sent to the marketplace or dashboard instead of the reset form.
+  if ((recovering || onResetPath) && !resetComplete) {
+    return (
+      <ResetPassword
+        hasSession={Boolean(session) || recovering}
+        onResetComplete={() => {
+          setResetComplete(true)
+          setOnResetPath(false)
+          clearRecovery()
+        }}
+        onRequestNewLink={() => {
+          setOnResetPath(false)
+          clearRecovery()
+          setView('forgot-password')
+        }}
+      />
+    )
+  }
 
   // Signed in: always send them to the destination their role decides.
   if (session) {
@@ -632,6 +661,16 @@ function ShelfConnect() {
     return (
       <Login
         onSwitchToRegister={() => setView('register')}
+        onForgotPassword={() => setView('forgot-password')}
+        onBackToLanding={() => setView('landing')}
+      />
+    )
+  }
+
+  if (view === 'forgot-password') {
+    return (
+      <ForgotPassword
+        onBackToLogin={() => setView('login')}
         onBackToLanding={() => setView('landing')}
       />
     )

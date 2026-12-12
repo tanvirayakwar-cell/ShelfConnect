@@ -9,7 +9,7 @@ import { friendlyError, signIn } from '../services/auth.js'
  * chosen here - it comes from the user's profile row, which is what decides
  * where they land after signing in.
  */
-export default function Login({ onSwitchToRegister, onBackToLanding }) {
+export default function Login({ onSwitchToRegister, onForgotPassword, onBackToLanding }) {
   const { configured } = useAuth()
   const [values, setValues] = useState({ email: '', password: '' })
   const [fieldErrors, setFieldErrors] = useState({})
@@ -117,6 +117,16 @@ export default function Login({ onSwitchToRegister, onBackToLanding }) {
           error={fieldErrors.password}
           onChange={(event) => update('password', event.target.value)}
         />
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            className="text-sm font-semibold text-violet-700 underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </button>
+        </div>
 
         <SubmitButton type="submit" loading={submitting} loadingLabel="Signing in…">
           Sign in

@@ -17,7 +17,8 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
+  // True while a password-recovery link is in play.
+  const [recovering, setRecovering] = useState(false)
   const sync = useCallback(async (nextSession) => {
     setSession(nextSession ?? null)
 
@@ -59,8 +60,11 @@ export function AuthProvider({ children }) {
       void sync(data.session)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return
+      // A recovery link signs the user in just long enough to choose a new
+      // password, so flag it and let the app show that form.
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
       // Deferred: awaiting Supabase calls inside this callback can deadlock the
       // client, because it is still holding its internal auth lock here.
       setTimeout(() => {
@@ -85,10 +89,12 @@ export function AuthProvider({ children }) {
       role,
       loading,
       error,
+      recovering,
       configured: isAuthConfigured(),
       refreshProfile: () => sync(session),
+      clearRecovery: () => setRecovering(false),
     }
-  }, [session, profile, loading, error, sync])
+  }, [session, profile, loading, error, recovering, sync])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
