@@ -73,14 +73,6 @@ export default function ShopkeeperDashboard() {
       })
     : null
 
-  const upcoming = [
-    {
-      title: 'AI price suggestions',
-      body: 'Suggested price bands based on local demand and comparable items.',
-      accent: 'border-t-orange-500',
-    },
-  ]
-
   function handleCreated(createdShop, { alreadyExisted } = {}) {
     setShop(createdShop)
     setShopError('')
@@ -262,30 +254,6 @@ export default function ShopkeeperDashboard() {
           </>
         )}
 
-        {/* Honest roadmap */}
-        <section className="mt-10">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-slate-900">Shop tools</h2>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-              Not built yet
-            </span>
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {upcoming.map((item) => (
-              <article
-                key={item.title}
-                className={`rounded-2xl border border-slate-200 border-t-4 bg-white p-5 shadow-sm ${item.accent}`}
-              >
-                <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.body}</p>
-                <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                  Coming next
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
       </main>
     </div>
   )
