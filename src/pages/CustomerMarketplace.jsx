@@ -3,6 +3,7 @@ import AppHeader from '../components/AppHeader.jsx'
 import { Alert, Spinner } from '../components/FormBits.jsx'
 import { useAuth } from '../components/AuthProvider.jsx'
 import { supabase } from '../services/supabaseClient.js'
+import ShopDetails from './ShopDetails.jsx'
 
 /**
  * Where a customer lands after signing in.
@@ -16,6 +17,8 @@ export default function CustomerMarketplace() {
   const [shops, setShops] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // Which shop the customer has opened, or null to show the marketplace list.
+  const [selectedShop, setSelectedShop] = useState(null)
 
   const firstName = profile?.full_name?.trim().split(' ')[0] || 'there'
 
@@ -46,6 +49,15 @@ export default function CustomerMarketplace() {
       active = false
     }
   }, [])
+
+  if (selectedShop) {
+    return (
+      <div className="min-h-screen bg-white text-slate-900 antialiased">
+        <AppHeader subtitle="Customer" />
+        <ShopDetails shop={selectedShop} onBack={() => setSelectedShop(null)} />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased">
@@ -118,25 +130,39 @@ export default function CustomerMarketplace() {
             {!loading && !error && shops.length > 0 && (
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {shops.map((shop) => (
-                  <li
-                    key={shop.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg"
-                  >
-                    <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
-                      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M4 9h16l-1.2-4.2A2 2 0 0 0 16.9 3H7.1a2 2 0 0 0-1.9 1.8L4 9z" />
-                        <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
-                      </svg>
-                    </span>
-                    <h3 className="mt-4 text-base font-semibold text-slate-900">
-                      {shop.shop_name || 'Unnamed shop'}
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-600">
-                      {[shop.address, shop.city].filter(Boolean).join(', ') || 'No address recorded'}
-                    </p>
-                    {shop.phone && (
-                      <p className="mt-2 text-sm text-slate-500">{shop.phone}</p>
-                    )}
+                  <li key={shop.id} className="h-full">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedShop(shop)}
+                      className="flex h-full w-full flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
+                    >
+                      <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 9h16l-1.2-4.2A2 2 0 0 0 16.9 3H7.1a2 2 0 0 0-1.9 1.8L4 9z" />
+                          <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
+                        </svg>
+                      </span>
+                      <h3 className="mt-4 text-base font-semibold text-slate-900">
+                        {shop.shop_name || 'Unnamed shop'}
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {[shop.address, shop.city].filter(Boolean).join(', ') || 'No address recorded'}
+                      </p>
+                      {shop.description && (
+                        <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">
+                          {shop.description}
+                        </p>
+                      )}
+                      {shop.phone && (
+                        <p className="mt-2 text-sm text-slate-500">{shop.phone}</p>
+                      )}
+                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-600">
+                        View shop
+                        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M9 18l6-6-6-6" />
+                        </svg>
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ul>
