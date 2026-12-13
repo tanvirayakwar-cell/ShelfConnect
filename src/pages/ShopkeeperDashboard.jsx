@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import AppHeader from '../components/AppHeader.jsx'
 import CreateShopForm from '../components/CreateShopForm.jsx'
 import ProductManager from '../components/ProductManager.jsx'
+import ShopOrderManager from '../components/ShopOrderManager.jsx'
 import { Alert, Spinner } from '../components/FormBits.jsx'
 import { useAuth } from '../components/AuthProvider.jsx'
 import { friendlyShopError, getShopForOwner } from '../services/shops.js'
@@ -23,6 +24,9 @@ export default function ShopkeeperDashboard() {
   const [loadingShop, setLoadingShop] = useState(true)
   const [shopError, setShopError] = useState('')
   const [notice, setNotice] = useState('')
+  // Bumped when an order is cancelled: that puts stock back, so the product
+  // list on this page would otherwise be out of date.
+  const [productsKey, setProductsKey] = useState(0)
 
   useEffect(() => {
     if (!ownerId) {
@@ -75,11 +79,6 @@ export default function ShopkeeperDashboard() {
       body: 'Suggested price bands based on local demand and comparable items.',
       accent: 'border-t-orange-500',
     },
-    {
-      title: 'Customer requests',
-      body: 'One queue for reservations and product requests from customers.',
-      accent: 'border-t-blue-500',
-    },
   ]
 
   function handleCreated(createdShop, { alreadyExisted } = {}) {
@@ -108,7 +107,7 @@ export default function ShopkeeperDashboard() {
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90">
               {shop
-                ? `Your shop, ${shop.shop_name}, is on ShelfConnect. Add products below and customers can browse them straight away.`
+                ? `Your shop, ${shop.shop_name}, is on ShelfConnect. Add products, then accept and track the orders that come in.`
                 : 'Set up your shop profile to get started. It takes one short form, and it is the first real step towards selling on ShelfConnect.'}
             </p>
           </div>
@@ -252,8 +251,16 @@ export default function ShopkeeperDashboard() {
           </div>
         </div>
 
-        {/* Products only make sense once the shop exists. */}
-        {!loadingShop && shop && <ProductManager shopId={shop.id} />}
+        {/* Products and orders only make sense once the shop exists. */}
+        {!loadingShop && shop && (
+          <>
+            <ProductManager key={productsKey} shopId={shop.id} />
+            <ShopOrderManager
+              shopId={shop.id}
+              onStockChanged={() => setProductsKey((current) => current + 1)}
+            />
+          </>
+        )}
 
         {/* Honest roadmap */}
         <section className="mt-10">

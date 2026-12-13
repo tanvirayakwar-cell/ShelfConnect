@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Alert, Spinner } from '../components/FormBits.jsx'
+import { useAuth } from '../components/AuthProvider.jsx'
+import OrderPanel from '../components/OrderPanel.jsx'
 import {
   formatPrice,
   friendlyProductError,
@@ -12,18 +14,25 @@ import {
  * list. Nothing is mocked - an empty shelf is shown as an empty shelf.
  */
 export default function ShopDetails({ shop, onBack }) {
+  const { profile, user } = useAuth()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    let active = true
+  // Optional and reused for every order placed on this page. Left empty the
+  // order is a pickup, which the delivery_address column allows.
+  const [deliveryAddress, setDeliveryAddress] = useState('')
+  const [confirmation, setConfirmation] = useState(null)
+
+  const loadProducts = useCallback(() => {
     if (!shop?.id) {
       setLoading(false)
-      return
+      return () => {}
     }
 
+    let active = true
     setLoading(true)
+
     listProductsForShop(shop.id)
       .then((rows) => {
         if (!active) return
@@ -42,6 +51,21 @@ export default function ShopDetails({ shop, onBack }) {
       active = false
     }
   }, [shop?.id])
+
+  useEffect(loadProducts, [loadProducts])
+
+  const canOrder = Boolean(profile?.id || user?.id)
+
+  function handlePlaced({ order, productName, quantity, total }) {
+    setConfirmation({
+      status: order?.status ?? 'Pending',
+      productName,
+      quantity,
+      total: order?.total ?? total,
+    })
+    // The order just took stock off the shelf, so it has to be re-read.
+    loadProducts()
+  }
 
   const location = [shop?.address, shop?.city].filter(Boolean).join(', ')
   const availableCount = products.filter(isAvailable).length
@@ -105,6 +129,44 @@ export default function ShopDetails({ shop, onBack }) {
             </span>
           )}
         </div>
+
+        {confirmation && (
+          <div className="mt-6">
+            <Alert tone="success">
+              <p className="font-semibold">
+                Order placed: {confirmation.quantity} × {confirmation.productName}
+              </p>
+              <p className="mt-1">
+                Total {formatPrice(confirmation.total)}, status {confirmation.status}.
+                Follow it under “My orders” in the marketplace.
+              </p>
+            </Alert>
+          </div>
+        )}
+
+        {canOrder && !loading && products.length > 0 && (
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <label
+              htmlFor="delivery-address"
+              className="block text-sm font-medium text-slate-800"
+            >
+              Delivery address{' '}
+              <span className="font-normal text-slate-500">(optional)</span>
+            </label>
+            <input
+              id="delivery-address"
+              type="text"
+              value={deliveryAddress}
+              onChange={(event) => setDeliveryAddress(event.target.value)}
+              maxLength={200}
+              placeholder="Leave empty to collect from the shop"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+            />
+            <p className="mt-1.5 text-xs text-slate-500">
+              Saved with every order you place on this page.
+            </p>
+          </div>
+        )}
 
         <div className="mt-6">
           {loading && (
@@ -180,6 +242,23 @@ export default function ShopDetails({ shop, onBack }) {
                     <p className="mt-4 text-lg font-bold tracking-tight text-slate-900">
                       {formatPrice(product.price)}
                     </p>
+
+                    {!available ? (
+                      <p className="mt-4 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
+                        Out of stock, so this cannot be ordered right now.
+                      </p>
+                    ) : canOrder ? (
+                      <OrderPanel
+                        key={`${product.id}-${product.stock}`}
+                        product={product}
+                        deliveryAddress={deliveryAddress}
+                        onPlaced={handlePlaced}
+                      />
+                    ) : (
+                      <p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                        Sign in as a customer to order this product.
+                      </p>
+                    )}
                   </li>
                 )
               })}
@@ -188,7 +267,9 @@ export default function ShopDetails({ shop, onBack }) {
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-slate-500">
-          Ordering is not built yet, so products can be browsed but not bought.
+          Placing an order reserves the stock with the shop straight away. Stock
+          is checked again inside the database, so the shelf can never go below
+          zero and two customers cannot buy the same last unit.
         </p>
       </section>
     </main>

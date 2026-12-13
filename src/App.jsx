@@ -357,7 +357,7 @@ function Hero({ onExploreShops, onJoinShopkeeper }) {
             </ul>
 
             <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
-              Illustrative preview. Marketplace data and accounts are not connected yet.
+              Illustrative preview of the ShelfConnect workspace.
             </p>
           </div>
         </div>
@@ -501,8 +501,7 @@ function GetStarted({ onExploreShops, onJoinShopkeeper }) {
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/90">
               Create an account in a minute - as a customer looking for what is on
               the shelves nearby, or as a shopkeeper bringing your shop online.
-              Sign-up and sign-in are live. Shop listings, inventory and ordering
-              are still being built.
+              Sign-up, shop profiles, inventory and ordering are all live.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
@@ -524,8 +523,7 @@ function GetStarted({ onExploreShops, onJoinShopkeeper }) {
             </div>
 
             <p className="mt-6 text-xs font-medium text-white/75">
-              Accounts are live. Shop listings, inventory and ordering are still
-              being built.
+              Accounts, shop listings, inventory and ordering are live.
             </p>
           </div>
         </div>
@@ -566,8 +564,8 @@ function Footer() {
 
       <div className="border-t border-slate-100">
         <p className="mx-auto max-w-6xl px-5 py-5 text-center text-xs text-slate-400 sm:px-8 md:text-left">
-          © {new Date().getFullYear()} ShelfConnect. Accounts are live; shop
-          listings and ordering are still being built.
+          © {new Date().getFullYear()} ShelfConnect. Accounts, shop listings,
+          inventory and ordering are live.
         </p>
       </div>
     </footer>

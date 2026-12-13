@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Alert, Field, SubmitButton, TextArea } from './FormBits.jsx'
+import PriceSuggestPanel from './PriceSuggestPanel.jsx'
 import { friendlyProductError, validateProduct } from '../services/products.js'
 
 const EMPTY = { name: '', description: '', category: '', price: '', stock: '' }
@@ -13,7 +14,7 @@ const MAX = { name: 120, description: 1000, category: 60 }
  * shopkeeper's real shop row, so the browser cannot choose which shop a product
  * belongs to.
  */
-export default function ProductForm({ mode = 'create', product, onSubmit, onCancel }) {
+export default function ProductForm({ mode = 'create', product, onSubmit, onCancel, catalogue = [] }) {
   const isEdit = mode === 'edit'
 
   const [values, setValues] = useState(() =>
@@ -30,6 +31,8 @@ export default function ProductForm({ mode = 'create', product, onSubmit, onCanc
   const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  // Opened on demand from the "Suggest price with AI" button below.
+  const [showSuggest, setShowSuggest] = useState(false)
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -51,6 +54,7 @@ export default function ProductForm({ mode = 'create', product, onSubmit, onCanc
         // The add form stays on screen, so reset it for the next product.
         setValues(EMPTY)
         setSubmitting(false)
+        setShowSuggest(false)
       }
       // On edit the parent closes the form, so the button is left in its busy
       // state rather than flickering back to "Save changes" as it unmounts.
@@ -157,6 +161,33 @@ export default function ProductForm({ mode = 'create', product, onSubmit, onCanc
           />
         </div>
       </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowSuggest((current) => !current)}
+          aria-expanded={showSuggest}
+          aria-controls="price-suggest-panel"
+          className="inline-flex items-center gap-1.5 rounded-full border border-violet-300 bg-white px-4 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-200"
+        >
+          <span aria-hidden="true">✦</span>
+          {showSuggest ? 'Hide price suggestions' : 'Suggest price with AI'}
+        </button>
+        <span className="text-xs text-slate-500">
+          Three estimates for the price field, based on what you typed above.
+        </span>
+      </div>
+
+      {showSuggest && (
+        <div id="price-suggest-panel">
+          <PriceSuggestPanel
+            values={values}
+            catalogue={catalogue}
+            productId={isEdit && product ? product.id : null}
+            onApply={(price) => update('price', String(price))}
+          />
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SubmitButton

@@ -154,7 +154,7 @@ export default function ProductManager({ shopId }) {
 
       {formMode === 'create' && (
         <div className="mt-6">
-          <ProductForm mode="create" onSubmit={handleCreate} onCancel={cancelForm} />
+          <ProductForm mode="create" catalogue={products} onSubmit={handleCreate} onCancel={cancelForm} />
         </div>
       )}
 
@@ -164,6 +164,7 @@ export default function ProductManager({ shopId }) {
             key={editing.id}
             mode="edit"
             product={editing}
+            catalogue={products}
             onSubmit={handleUpdate}
             onCancel={cancelForm}
           />

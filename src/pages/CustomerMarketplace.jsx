@@ -4,6 +4,7 @@ import { Alert, Spinner } from '../components/FormBits.jsx'
 import { useAuth } from '../components/AuthProvider.jsx'
 import { supabase } from '../services/supabaseClient.js'
 import ShopDetails from './ShopDetails.jsx'
+import CustomerOrders from '../components/CustomerOrders.jsx'
 
 /**
  * Where a customer lands after signing in.
@@ -13,14 +14,18 @@ import ShopDetails from './ShopDetails.jsx'
  * state rather than filled with sample shops.
  */
 export default function CustomerMarketplace() {
-  const { profile } = useAuth()
+  const { profile, user } = useAuth()
   const [shops, setShops] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   // Which shop the customer has opened, or null to show the marketplace list.
   const [selectedShop, setSelectedShop] = useState(null)
+  // Swaps the marketplace for the customer's own order history.
+  const [showOrders, setShowOrders] = useState(false)
 
   const firstName = profile?.full_name?.trim().split(' ')[0] || 'there'
+  // profiles.id is the auth user's id, and orders.customer_id references it.
+  const customerId = profile?.id ?? user?.id ?? null
 
   useEffect(() => {
     let active = true
@@ -59,6 +64,30 @@ export default function CustomerMarketplace() {
     )
   }
 
+  if (showOrders) {
+    return (
+      <div className="min-h-screen bg-white text-slate-900 antialiased">
+        <AppHeader subtitle="Customer" />
+        <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+          <button
+            type="button"
+            onClick={() => setShowOrders(false)}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Back to marketplace
+          </button>
+
+          <div className="mt-8">
+            <CustomerOrders customerId={customerId} />
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased">
       <AppHeader subtitle="Customer" />
@@ -74,9 +103,20 @@ export default function CustomerMarketplace() {
               Welcome, {firstName}
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90">
-              This is where nearby shops and their stock will appear. Search and
-              reservations are the next pieces to be built.
+              Browse what nearby shops have on the shelf, place an order in a few
+              taps, and follow it from “My orders”.
             </p>
+
+            <button
+              type="button"
+              onClick={() => setShowOrders(true)}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+            >
+              My orders
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
           </div>
         </div>
 
